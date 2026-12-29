@@ -1,0 +1,17 @@
+@format loot 1
+# Example loot tables (loot module docs). Copy them to your project's assets/loot/ to try them.
+
+table goblin
+  rolls 1..2
+  nothing 30
+  rareWithin 20
+  item bone always
+  item gold_coin weight 50 count 3..8
+  item potion weight 15
+  table gems weight 4
+  item goblin_crown weight 1 rare
+
+table gems
+  item ruby weight 3
+  item emerald weight 2 count 1..2
+  item diamond weight 1

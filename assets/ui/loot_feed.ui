@@ -1,0 +1,57 @@
+# MealKit UI (hand-written): what was picked up lately, newest first, at the right of the screen (loot module).
+#   use loot modules/loot/ui/loot_feed.ui
+# View model: loot::FeedVm (modules/loot/view/LootFeed.h). Text: modules/loot/strings (a project line with the same key wins); an item's
+# name is the line item.<name>, or the name itself.
+@format ui 1
+board loot_feed 1920 1080
+  frame feed
+    pos 1520 560
+    size 360 hug
+    constraints right center
+    visible open
+    layout column
+    gap 8
+    text heading
+      key loot.got
+      opacityField opacity
+      fontSize 20
+      color #FFFFFFD8
+    end
+    frame lines
+      size fill hug
+      layout column
+      gap 6
+      list lines
+      frame line
+        size fill 48
+        layout row
+        align center
+        gap 12
+        padding 0 16 0 12
+        fill #000000B8
+        radius 8
+        opacityField opacity
+        frame mark
+          size 6 24
+          fill #FFFFFF50
+          radius 3
+          when {rare} fill #FFD27A
+        end
+        text name
+          size fill hug
+          content {name}
+          fontSize 24
+          color #FFFFFF
+          maxLines 1
+          overflow ellipsis
+          when {rare} color #FFD27A
+        end
+        text amount
+          content {amount}
+          fontSize 24
+          color #FFFFFF
+        end
+      end
+    end
+  end
+end
