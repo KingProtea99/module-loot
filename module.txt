@@ -1,7 +1,7 @@
 # MealKit source module (docs/MODULES.md in the engine). Read by the engine build and tools\module.ps1.
 @format module 1
 name loot
-version 0.1.1
+version 0.1.2
 engine 0.9.74
 title Loot
 summary Weighted loot tables with guaranteed drops and bad-luck protection
