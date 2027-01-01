@@ -247,5 +247,6 @@ Saving a `.loot` file during solo play uses it from the next roll on. The counts
 
 ## Version history
 
+- 0.1.2: the game text in Japanese, Chinese (Simplified and Traditional), Spanish, French, German and Brazilian Portuguese (machine translated)
 - 0.1.1: the docs say what a respawn resets on `kind Pawn`, and how to keep it
 - 0.1.0: first version
