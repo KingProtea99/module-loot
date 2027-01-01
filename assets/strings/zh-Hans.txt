@@ -1,0 +1,2 @@
+@format strings 1
+loot.got = 获得
