@@ -1,7 +1,7 @@
 # Loot
 
 A loot table says what a goblin drops or what is in a chest: some things always, some by chance, and nothing now and then. Tables can hold other tables, and bad luck ends: a rare item comes at the latest within a number of rolls you set.
-- Version 0.1.0, engine 0.9.74 or newer, no required modules
+- Version 0.1.1, engine 0.9.74 or newer, no required modules
 - State: `loot::Rolls` (whole numbers only: it is hashed, saved in snapshots and rewound like other state)
 - Simulation: `sim/Loot.h` (rules), `sim/LootFiles.h` (reading the files), `sim/LootSystem.h` (module composition), screen: `view/LootFeed.h`, chances: `view/LootOdds.h`
 - UI: `modules/loot/ui/loot_feed.ui` (view model `loot::FeedVm`)
@@ -191,6 +191,8 @@ amount 25
 
 `target Other` is the one who entered, and 2 potions heal 50. Don't give `loot` to the enemies themselves: each new one starts with new counts, so `rareWithin` would never be reached, and a potion can't heal who has just died.
 
+**Respawns.** On `kind Pawn`, a player's counts of bad luck belong to that one character object. If your game makes a new Pawn at every respawn (projects from the templates do after a fall), the new one starts over. Either let the same Pawn come back, as `health` does with `respawn`, or have the game declare a `Player` kind and put the system there. That takes a little code: `systems.setup(composition, {"Pawn", "Player"}, ...)`, `systems.place(state.parts, "Player", slot, tick)` for every player at match start and when one joins, and `mealkit::sim::Id<PlayerSlot>{slot, 1}` as the id for `systems.act`. A flow row stays with the object that reported the event, so it does not reach from a `Pawn` system to a `Player` system.
+
 An action whose `amount` is a number of something, such as `inventory.add`, can't be used this way: put items in a bag with game code, from `runner.events()` or `roll`.
 
 | | |
@@ -245,4 +247,5 @@ Saving a `.loot` file during solo play uses it from the next roll on. The counts
 
 ## Version history
 
+- 0.1.1: the docs say what a respawn resets on `kind Pawn`, and how to keep it
 - 0.1.0: first version
