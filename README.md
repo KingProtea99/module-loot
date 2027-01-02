@@ -1,6 +1,6 @@
 # Loot (MealKit module)
 
-Weighted loot tables with guaranteed drops and bad-luck protection, for [MealKit](https://github.com/MealKit-Engine/MealKit) games. Docs: [docs/index.md](docs/index.md).
+Weighted loot tables with guaranteed drops and bad-luck protection, for [MealKit](https://github.com/MealKit-Engine/MealKit) games. Docs: [docs/index.md](docs/index.md). In the editor, [Modules] > loot > Tables tunes your tables with sliders and shows the drop chances.
 
 ```
 tools\module.ps1 add -Project <your project> loot
