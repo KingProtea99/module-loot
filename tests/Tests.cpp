@@ -3,8 +3,10 @@
 #include "loot/sim/Loot.h"
 #include "loot/sim/LootFiles.h"
 #include "loot/sim/LootSystem.h"
+#include "loot/view/LootEdit.h"
 #include "loot/view/LootFeed.h"
 #include "loot/view/LootOdds.h"
+#include "loot/view/LootSample.h"
 
 #include "mealkit/core/Composition.h"
 #include "mealkit/core/Hash.h"
@@ -853,7 +855,73 @@ static void example(const std::string& moduleFolder) {
     CHECK(close(average(f.book, 0, f.item("gold_coin")), 3.9378, 1e-4));
 }
 
+// The Tables window's changes to the text: one line is rewritten, everything else stays as it was
+static void textEdits() {
+    const std::string crlf = "\xEF\xBB\xBF@format loot 1\r\n# drops\r\ntable goblin\r\n    item bone always\r\n    # gold\r\n    item gold weight 50 count 3..8\r\n"
+                             "    item crown weight 1 rare\r\n\r\n# more\r\ntable gems\r\n    item ruby weight 3";
+    std::string text = crlf;
+    CHECK(edit::has(text, "goblin") && edit::has(text, "gems") && !edit::has(text, "gob"));
+    edit::Line gold;
+    gold.name = "gold";
+    gold.weight = 70;
+    gold.count = {3, 8};
+    CHECK(edit::setEntry(text, "goblin", 1, gold));
+    std::string want = crlf;
+    want.replace(want.find("weight 50"), 9, "weight 70");
+    CHECK(text == want);
+    CHECK(!edit::setEntry(text, "goblin", 3, gold) && !edit::setEntry(text, "nobody", 0, gold) && text == want);
+
+    CHECK(edit::setField(text, "goblin", "rareWithin", "20") && text.find("table goblin\r\n    rareWithin 20\r\n    item bone") != std::string::npos);
+    CHECK(edit::setField(text, "goblin", "rareWithin", "5") && text.find("    rareWithin 5\r\n") != std::string::npos && text.find("rareWithin 20") == std::string::npos);
+    CHECK(edit::setField(text, "goblin", "rareWithin", "") && text == want);
+    CHECK(edit::setField(text, "goblin", "nothing", "") && text == want); // there was none
+
+    edit::Line ruby;
+    ruby.name = "opal";
+    ruby.weight = 4;
+    CHECK(edit::addEntry(text, "gems", ruby) && text.ends_with("item ruby weight 3\r\n    item opal weight 4\r\n"));
+    CHECK(edit::removeEntry(text, "gems", 1) && text.ends_with("item ruby weight 3\r\n"));
+    CHECK(edit::addEntry(text, "goblin", ruby) && text.find("crown weight 1 rare\r\n    item opal weight 4\r\n\r\n# more") != std::string::npos);
+    Files f;
+    std::vector<std::string> errors;
+    CHECK(read(f, {{"loot/a.loot", text}}, errors) && f.book.table[0].entryCount == 4);
+
+    edit::Line gems;
+    gems.name = "gems";
+    gems.table = gems.rare = true;
+    gems.always = true;
+    gems.count = {2, 2};
+    CHECK(edit::setEntry(text, "goblin", 0, gems) && text.find("    table gems always count 2 rare\r\n") != std::string::npos);
+}
+
+// The counted chances of an opening agree with the exact numbers, and with what roll() gives
+static void sampled() {
+    const Files f = made("@format loot 1\ntable goblin\n  rolls 1..2\n  nothing 30\n  rareWithin 20\n  item bone always\n  item gold weight 50 count 3..8\n"
+                         "  table gems weight 4\n  item crown weight 1 rare\ntable gems\n  item ruby weight 3\n  item emerald weight 2 count 1..2\n");
+    Sample s;
+    s.open(f.book, 0, 400000);
+    CHECK(s.openings == 400000 && s.with[f.item("bone")] == s.openings && s.empty == 0);
+    for (const char* item : {"gold", "ruby", "emerald", "crown"}) {
+        const double exact = average(f.book, 0, f.item(item));
+        const double counted = static_cast<double>(s.total[f.item(item)]) / static_cast<double>(s.openings);
+        CHECK(std::abs(counted - exact) < exact * 0.03);
+        CHECK(s.with[f.item(item)] > 0 && s.with[f.item(item)] <= s.total[f.item(item)]);
+    }
+    CHECK(s.rare == s.with[f.item("crown")]);
+    Sample again;
+    again.open(f.book, 0, 1000);
+    Rolls rolls;
+    seed(rolls, 2026);
+    u64 crowns = 0;
+    for (int i = 0; i < 1000; ++i) crowns += roll(rolls, f.book, 0).of(f.item("crown")) > 0;
+    CHECK(again.with[f.item("crown")] == crowns);
+    s.reset();
+    CHECK(s.openings == 0 && s.with[0] == 0);
+}
+
 int main() {
+    textEdits();
+    sampled();
     reading();
     readingProblems();
     checking();

@@ -1,7 +1,7 @@
 # Loot
 
 A loot table says what a goblin drops or what is in a chest: some things always, some by chance, and nothing now and then. Tables can hold other tables, and bad luck ends: a rare item comes at the latest within a number of rolls you set.
-- Version 0.1.1, engine 0.9.74 or newer, no required modules
+- Version 0.2.0, engine 0.9.74 or newer, no required modules
 - State: `loot::Rolls` (whole numbers only: it is hashed, saved in snapshots and rewound like other state)
 - Simulation: `sim/Loot.h` (rules), `sim/LootFiles.h` (reading the files), `sim/LootSystem.h` (module composition), screen: `view/LootFeed.h`, chances: `view/LootOdds.h`
 - UI: `modules/loot/ui/loot_feed.ui` (view model `loot::FeedVm`)
@@ -13,6 +13,19 @@ A loot table says what a goblin drops or what is in a chest: some things always,
 [Modules] > loot > **Demo**, once the project's game code is built. Open a goblin's table once and see what drops, or a few thousand times and watch the shares settle on the odds. Change the luck, the crown's weight and the protection while it runs. The window ends with the code a game needs for it.
 
 ![The loot demo](images/demo.png)
+
+## Tuning in the editor
+
+[Modules] > loot > **Tables** (also Window > Module Windows), once the project's game code is built. It shows your own tables in `assets/loot/`, or creates an example when there are none.
+
+![The Tables window](images/tables.png)
+
+- Sliders for each line's weight, the weight of nothing and the rare protection. Rolls and counts are dragged. Lines can be marked rare, added and taken out, and a table inside a table opens with its button.
+- **In a roll** is a line's chance by the weights. **Over time** is its share over many rolls, with what `rareWithin` adds.
+- **What one opening brings** lists every item, through the tables inside: the chance that one opening brings it, and how many it gives on average. The chance is counted over 400,000 openings with the game's own `roll`, so it includes the protection. It is the long-run figure: a single player's first openings can differ.
+- The files stay the source. A change rewrites only its own line and keeps your comments. The file is saved when you let go of the mouse, **Undo** takes saves back, and a file saved by a text editor is read again.
+- A change that would make a mistake in the files is refused, with the reason.
+- **Try with luck** changes only the numbers in the window.
 
 ## Writing loot tables
 
@@ -247,6 +260,7 @@ Saving a `.loot` file during solo play uses it from the next roll on. The counts
 
 ## Version history
 
+- 0.2.0: the Tables window, sliders for your loot tables with live drop chances
 - 0.1.2: the game text in Japanese, Chinese (Simplified and Traditional), Spanish, French, German and Brazilian Portuguese (machine translated)
 - 0.1.1: the docs say what a respawn resets on `kind Pawn`, and how to keep it
 - 0.1.0: first version
